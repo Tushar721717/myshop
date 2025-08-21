@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tushar Deals – Shop Smart</title>
+  <meta name="description" content="Curated Amazon picks. Tap a product to open on Amazon with my affiliate link." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0c10; --card:#121318; --muted:#a1a1aa; --text:#f5f5f5; --acc:#4ade80; --chip:#1f2937; --border:#23242b; --warn:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0a0b0e, #0e1116 60%, #0a0b0e);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:1000px;margin:0 auto;padding:20px}
+    .hero{display:flex;align-items:center;gap:16px;margin:10px 0 14px}
+    .logo{width:48px;height:48px;border-radius:12px;background:#ff4747;display:grid;place-items:center;font-weight:800}
+    .logo span{font-size:14px;line-height:1}
+    .title{display:flex;flex-direction:column}
+    .title h1{margin:0;font-size:20px}
+    .title p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .panel{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 22px}
+    .input, select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:12px;outline:none}
+    .input{flex:1 1 260px;min-width:220px}
+    .btn{background:#1f883d;border:1px solid #137333;color:white;padding:10px 14px;border-radius:12px;font-weight:600;cursor:pointer}
+    .btn.secondary{background:transparent;border-color:var(--border);color:var(--muted)}
+    .btn.warn{background:transparent;border-color:#7f1d1d;color:#fca5a5}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .12s ease, box-shadow .12s ease}
+    .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+    .imgWrap{position:relative;aspect-ratio:1/1;background:#0e0f14;display:grid;place-items:center}
+    .imgWrap img{max-width:96%;max-height:96%;object-fit:contain;filter:saturate(1.05)}
+    .badge{position:absolute;left:10px;top:10px;background:rgba(234,179,8,.15);color:#fde68a;padding:4px 8px;border-radius:999px;font-size:11px;border:1px solid rgba(234,179,8,.25)}
+    .adminDel{position:absolute;right:10px;top:10px;background:rgba(239,68,68,.15);color:#fecaca;border:1px solid rgba(239,68,68,.35);padding:2px 8px;border-radius:999px;font-size:11px;display:none}
+    .admin-on .adminDel{display:inline-block}
+    .body{padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px}
+    .name{font-weight:600;font-size:14px;line-height:1.3;min-height:36px}
+    .meta{display:flex;align-items:center;justify-content:space-between}
+    .price{font-size:15px;font-weight:700;color:#86efac}
+    .cta{display:flex;gap:8px;margin-top:8px}
+    .chip{background:var(--chip);padding:6px 10px;border-radius:999px;font-size:12px;color:#cbd5e1;border:1px solid var(--border)}
+    .footer{margin:26px 0 10px;color:var(--muted);font-size:12px;text-align:center}
+    .hint{font-size:12px;color:var(--muted)}
+    .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .assoc{background:#0c111b;border:1px dashed #223047;padding:8px 10px;border-radius:12px;color:#93c5fd;font-size:12px}
+    .assoc code{color:#93c5fd;font-weight:700}
+    .hidden{display:none}
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+    .modalContent{background:#121318;border:1px solid var(--border);border-radius:16px;max-width:520px;width:100%;padding:16px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .modalContent input{background:#0f1116;border:1px solid #22242c;color:#e5e7eb;padding:10px;border-radius:10px;width:100%}
+    .modalActions{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+    .switch{display:flex;align-items:center;gap:8px;margin-left:auto}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="logo" aria-hidden="true"><span>TD</span></div>
+      <div class="title">
+        <h1>Tushar Deals</h1>
+        <p>Curated Amazon picks • Tap to open on Amazon</p>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <div class="assoc">Affiliate tag: <code id="tagView">yourtag-21</code></div>
+      <button class="btn secondary" id="editTagBtn" title="Set your Amazon Associates tag">Set tag</button>
+      <span class="hint">Tip: Put this page link in your Linktree/Beacons bio.</span>
+      <div class="switch"><input type="checkbox" id="adminToggle"> <label for="adminToggle" class="hint">Admin mode</label></div>
+      <button class="btn" id="addProductBtn" title="Add a new product">+ Add Product</button>
+    </div>
+
+    <div class="panel">
+      <input id="search" class="input" placeholder="Search products… (e.g., baggy jeans, smartwatch)" />
+      <select id="category">
+        <option value="all">All categories</option>
+      </select>
+      <select id="sort">
+        <option value="popular">Sort: Popular</option>
+        <option value="new">Sort: Newest</option>
+        <option value="priceAsc">Price: Low → High</option>
+        <option value="priceDesc">Price: High → Low</option>
+      </select>
+      <button id="shareBtn" class="btn" title="Copy this page link to share">Copy site link</button>
+    </div>
+
+    <div id="grid" class="grid"></div>
+
+    <p class="footer">As an Amazon Associate, I earn from qualifying purchases.</p>
+  </div>
+
+  <!-- Admin Add Modal -->
+  <div id="adminModal" class="modal">
+    <div class="modalContent">
+      <h3 style="margin:0 0 10px 0">Add / Edit Product</h3>
+      <div class="row">
+        <input id="pName" placeholder="Product Name" />
+        <input id="pPrice" placeholder="Price (e.g., 999)" />
+      </div>
+      <div class="row">
+        <input id="pCategory" placeholder="Category (e.g., Fashion)" />
+        <input id="pBadge" placeholder="Badge (e.g., Trending) - optional" />
+      </div>
+      <input id="pImg" placeholder="Image URL (https://...)" style="margin-top:10px" />
+      <input id="pUrl" placeholder="Amazon product URL (https://www.amazon.in/dp/...)" style="margin-top:10px" />
+      <div class="modalActions">
+        <button class="btn secondary" id="cancelAdd">Cancel</button>
+        <button class="btn" id="saveProduct">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIG ======
+    const AFFILIATE_TAG_DEFAULT = 'yourtag-21';
+    const UTM = 'utm_source=insta&utm_medium=bio&utm_campaign=td_landing';
+    const LS_KEY = 'td_products_v1';
+
+    // Default seed products (only used first time)
+    const DEFAULT_PRODUCTS = [
+      { name:'Baggy Jeans – Relaxed Fit', price:999, category:'Fashion', img:'https://m.media-amazon.com/images/I/71yJm3p0GfL._AC_UL320_.jpg', url:'https://www.amazon.in/dp/B0BXYZ1234', badge:'Trending', addedAt:'2025-08-20', popularity:95 },
+      { name:'Wireless Earbuds with ENC', price:1499, category:'Electronics', img:'https://m.media-amazon.com/images/I/61aJf5sZp8L._AC_UL320_.jpg', url:'https://www.amazon.in/dp/B0CABC5678', badge:'Best Value', addedAt:'2025-08-18', popularity:88 },
+      { name:'Smartwatch – 1.43" AMOLED', price:2299, category:'Electronics', img:'https://m.media-amazon.com/images/I/71w8oYh5f4L._AC_UL320_.jpg', url:'https://www.amazon.in/dp/B0CDEF2468', badge:'New', addedAt:'2025-08-21', popularity:80 },
+      { name:'Water Bottle – Insulated 1L', price:699, category:'Home & Kitchen', img:'https://m.media-amazon.com/images/I/61b-5d6l9rL._AC_UL320_.jpg', url:'https://www.amazon.in/dp/B0CINSU123', badge:'Hot', addedAt:'2025-08-15', popularity:90 }
+    ];
+
+    // ====== STATE ======
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+    const categorySel = document.getElementById('category');
+    const sortSel = document.getElementById('sort');
+    const tagView = document.getElementById('tagView');
+    const editTagBtn = document.getElementById('editTagBtn');
+    const shareBtn = document.getElementById('shareBtn');
+
+    const adminToggle = document.getElementById('adminToggle');
+    const addProductBtn = document.getElementById('addProductBtn');
+    const adminModal = document.getElementById('adminModal');
+    const cancelAdd = document.getElementById('cancelAdd');
+    const saveProductBtn = document.getElementById('saveProduct');
+
+    let PRODUCT_LIST = JSON.parse(localStorage.getItem(LS_KEY) || 'null') || DEFAULT_PRODUCTS.slice();
+    let editIndex = -1; // future use if you want to edit existing
+
+    function saveProducts(){ localStorage.setItem(LS_KEY, JSON.stringify(PRODUCT_LIST)); }
+
+    function getTag(){ return localStorage.getItem('affiliate_tag') || AFFILIATE_TAG_DEFAULT; }
+    function setTag(tag){ const t=(tag||'').trim(); if(!t) return; localStorage.setItem('affiliate_tag', t); tagView.textContent=t; }
+
+    function buildAffUrl(url){
+      try{
+        const u = new URL(url);
+        if(!u.searchParams.has('tag')){ u.searchParams.append('tag', getTag()); }
+        if(!u.searchParams.has('utm_source')){
+          u.searchParams.append('utm_source','insta');
+          u.searchParams.append('utm_medium','bio');
+          u.searchParams.append('utm_campaign','td_landing');
+        }
+        return u.toString();
+      }catch(e){
+        const sep = url.includes('?') ? '&' : '?';
+        return url + sep + 'tag=' + encodeURIComponent(getTag()) + '&' + UTM;
+      }
+    }
+
+    function renderFilters(){
+      const cats = [...new Set(PRODUCT_LIST.map(p=>p.category))];
+      categorySel.innerHTML = '<option value="all">All categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+    }
+
+    function formatPrice(n){ return '₹' + (Number(n)||0).toLocaleString('en-IN'); }
+
+    function render(){
+      document.body.classList.toggle('admin-on', adminToggle.checked);
+
+      const q = (search.value||'').toLowerCase();
+      const cat = categorySel.value;
+      const sort = sortSel.value;
+
+      let items = PRODUCT_LIST.filter(p=>
+        (!q || p.name.toLowerCase().includes(q)) && (cat==='all' || p.category===cat)
+      );
+      items = items.sort((a,b)=>{
+        if(sort==='popular') return (b.popularity||0)-(a.popularity||0);
+        if(sort==='new') return new Date(b.addedAt||0)-new Date(a.addedAt||0);
+        if(sort==='priceAsc') return (Number(a.price)||0)-(Number(b.price)||0);
+        if(sort==='priceDesc') return (Number(b.price)||0)-(Number(a.price)||0);
+        return 0;
+      });
+
+      grid.innerHTML = items.map((p,idx)=>{
+        const i = PRODUCT_LIST.indexOf(p);
+        return `
+        <div class="card">
+          <div class="imgWrap">
+            ${p.badge?`<span class="badge">${p.badge}</span>`:''}
+            <button class="adminDel" onclick="deleteProduct(${i})">Delete</button>
+            <img loading="lazy" src="${p.img}" alt="${p.name}">
+          </div>
+          <div class="body">
+            <div class="name">${p.name}</div>
+            <div class="meta">
+              <span class="price">${formatPrice(p.price)}</span>
+              <span class="chip">${p.category}</span>
+            </div>
+            <div class="cta">
+              <a class="btn" href="${buildAffUrl(p.url)}" target="_blank" rel="nofollow noopener sponsored">Click Now</a>
+              <button class="btn secondary" onclick='navigator.clipboard.writeText("${buildAffUrl(p.url)}");this.textContent="Link Copied";setTimeout(()=>this.textContent="Copy Link",1500)'>Copy Link</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openModal(){ adminModal.style.display='flex'; }
+    function closeModal(){ adminModal.style.display='none'; clearForm(); editIndex=-1; }
+
+    function clearForm(){ ['pName','pPrice','pCategory','pImg','pUrl','pBadge'].forEach(id=>document.getElementById(id).value=''); }
+
+    function addOrEditProduct(){
+      const p = {
+        name: document.getElementById('pName').value.trim(),
+        price: document.getElementById('pPrice').value.trim(),
+        category: document.getElementById('pCategory').value.trim()||'General',
+        img: document.getElementById('pImg').value.trim(),
+        url: document.getElementById('pUrl').value.trim(),
+        badge: document.getElementById('pBadge').value.trim(),
+        addedAt: new Date().toISOString().slice(0,10),
+        popularity: 70
+      };
+      if(!p.name || !p.url || !p.img){ alert('Please fill Name, Image URL and Amazon URL'); return; }
+
+      if(editIndex>-1){ PRODUCT_LIST[editIndex] = p; }
+      else{ PRODUCT_LIST.push(p); }
+
+      saveProducts();
+      renderFilters();
+      render();
+      closeModal();
+    }
+
+    function deleteProduct(i){
+      if(!confirm('Delete this product?')) return;
+      PRODUCT_LIST.splice(i,1);
+      saveProducts();
+      renderFilters();
+      render();
+    }
+
+    // ====== INIT ======
+    tagView.textContent = getTag();
+    renderFilters();
+    render();
+
+    // ====== EVENTS ======
+    search.addEventListener('input', render);
+    categorySel.addEventListener('change', render);
+    sortSel.addEventListener('change', render);
+
+    editTagBtn.addEventListener('click', ()=>{
+      const current = getTag();
+      const v = prompt('Enter your Amazon Associates tag (e.g., yourtag-21):', current);
+      if(v){ setTag(v); }
+    });
+
+    shareBtn.addEventListener('click', ()=>{
+      navigator.clipboard.writeText(location.href).then(()=>{
+        shareBtn.textContent = 'Copied!';
+        setTimeout(()=>shareBtn.textContent='Copy site link',1200);
+      });
+    });
+
+    adminToggle.addEventListener('change', render);
+    addProductBtn.addEventListener('click', openModal);
+    cancelAdd.addEventListener('click', closeModal);
+    saveProductBtn.addEventListener('click', addOrEditProduct);
+
+    // Close modal on backdrop click
+    adminModal.addEventListener('click', (e)=>{ if(e.target===adminModal) closeModal(); });
+  </script>
+</body>
+</html>
